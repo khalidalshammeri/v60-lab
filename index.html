@@ -81,6 +81,18 @@ section[hidden]{display:none}
 .navbar .next{flex:1;background:var(--ink);color:var(--surface);font-size:16.5px}
 .navbar button[hidden]{display:none}
 .navbar[hidden],.pager[hidden],.homebtn[hidden]{display:none}
+.hbtns{display:flex;gap:8px}
+.plist{display:grid;gap:6px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 92px 62px;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.prow.man{border-color:var(--accent)}
+.prow .pl{font-size:14px}
+.prow .pl small{color:var(--muted);font-size:12.5px;margin-inline-start:6px}
+.prow input{font-family:var(--mono);font-size:17px;width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);direction:ltr;text-align:center}
+.prow .pm{font-size:12px;color:var(--muted);text-align:center}
+.prow.man .pm{color:var(--accent);font-weight:600}
+.prow button{font:inherit;font-size:12px;color:var(--accent);background:none;border:0;border-bottom:1px solid var(--accent);padding:0;cursor:pointer}
+.ptotal{font-size:13.5px;color:var(--muted);margin-top:2px}
+.ptotal.warn{color:var(--accent);font-weight:600}
 section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(0,0,0,.35)}
 .homebtn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 16px;min-height:38px;cursor:pointer}
 .homebtn:hover{border-color:var(--ink)}
@@ -277,7 +289,7 @@ li.done .shead .add,li.done .shead .cum .num{color:var(--muted)}
   <header>
     <div class="brand"><b>V60</b><h1>مختبر التحضير</h1></div>
     <p id="hdrNote">قهوة مختصة بالـV60، من الوصفة لين الكوب.</p>
-    <button type="button" class="homebtn" id="btnHome" hidden>الرئيسية</button>
+    <span class="hbtns"><button type="button" class="homebtn" id="btnBack" hidden>رجوع</button><button type="button" class="homebtn" id="btnHome" hidden>الرئيسية</button></span>
   </header>
   <nav class="pager" aria-label="الخطوات" hidden><ol id="pager"></ol></nav>
   <p class="summary" id="summary" hidden></p>
@@ -328,6 +340,17 @@ li.done .shead .add,li.done .shead .cum .num{color:var(--muted)}
       </div>
       <div class="field"><span class="lbl">7. ساخنة أو مثلّجة</span><div class="seg" id="bIce">
         <button type="button" data-v="0">ساخنة</button><button type="button" data-v="1">مثلّجة</button></div></div>
+      <div class="field" id="bTempBox">
+        <div class="ratio-head"><label for="bTemp">8. حرارة الماء</label><span class="num" id="bTempOut">93°</span></div>
+        <input type="range" id="bTemp" min="80" max="100" step="1" value="93">
+        <div class="ends"><span>80° أبرد</span><span>أسخن 100°</span></div>
+        <div class="hint"><span id="bTempNote"></span><button type="button" class="link" id="bTempAuto">استخدم المقترح</button></div>
+      </div>
+      <div class="field" id="bPourBox">
+        <span class="lbl">9. كمية كل صبّة (اختياري)</span>
+        <div class="plist" id="bPourList"></div>
+        <div class="hint"><span id="bPourNote"></span><button type="button" class="link" id="bPourReset">رجّع التوزيع التلقائي</button></div>
+      </div>
       <details class="bsug"><summary>اقتراحات: أساليب المحترفين (اختياري)</summary>
         <p class="desc" style="margin:8px 0 10px">اتركها على "اقترح لي" وأنا أختار الأسلوب الأنسب. أو جرّب أسلوب معين، لكن عدد الصبّات يثبت حسب الأسلوب.</p>
         <div class="seg" id="bMethod"></div></details>
@@ -465,6 +488,7 @@ li.done .shead .add,li.done .shead .cum .num{color:var(--muted)}
       <div class="ice" id="iceNote" hidden></div>
       <div class="pourcard" id="pourCard"></div>
       <ul class="prep">
+        <li id="prepTemp"></li>
         <li>بلّل الفلتر بماء حار وفضّي السيرفر قبل لا تحط القهوة.</li>
         <li>سوِّ سطح القهوة وصفّر الميزان.</li>
         <li>صب بدوائر هادية من الوسط للأطراف، ولا تصب على الفلتر مباشرة.</li>
@@ -669,7 +693,9 @@ function grindNow(m){
   }
   return S.iced?g+" · أنعم بدرجتين":g;
 }
-function tempNow(m){var o=origin();if(S.iced&&!m.temp)return S.roast==="dark"?"88–91°":"94–96°";return m.temp||(o&&S.roast===o.roast?o.temp:ROAST[S.roast].temp)}
+function tempAuto(m){var o=origin();if(S.iced&&!m.temp)return S.roast==="dark"?"88–91°":"94–96°";return m.temp||(o&&S.roast===o.roast?o.temp:ROAST[S.roast].temp)}
+function tempMid(m){var n=tempAuto(m).match(/\d+/g)||["92"];return Math.round(n.reduce(function(a,b){return a+Number(b)},0)/n.length)}
+function tempNow(m){return S.tempC!=null?S.tempC+"°":tempAuto(m)}
 var BASE={sci:[5,6,5],f46:[5,6,5],hoff:[6,6,4],rao:[5,7,5],hed:[7,6,4],classic:[5,5,5],osmo:[2,7,8],iced:[7,5,3]};
 function clamp(n){return Math.max(1,Math.min(10,Math.round(n)))}
 function profile(){
@@ -683,6 +709,11 @@ function profile(){
     if(S.taste==="sweet"){sweet+=1.5;acid-=1.5}
     if(S.taste==="bright"){acid+=1.5;sweet-=1}
     strength+=(S.n-3)*1.2;body+=(S.n-3)*0.6;
+  }
+  if(S.tempC!=null){
+    /* hotter water extracts faster: stronger, heavier body, a bit more acidity pulled out; cooler is gentler and lighter */
+    var dT=S.tempC-tempMid(method());
+    strength+=dT*0.2;body+=dT*0.12;acid+=dT*0.06;
   }
   return {acid:clamp(acid),sweet:clamp(sweet),body:clamp(body),strength:clamp(strength)};
 }
@@ -709,7 +740,7 @@ function cupSvg(level,id){
     '<g class="badge"><circle cx="38" cy="9" r="7.5"/><path d="M34.4 9.2l2.5 2.5 4.6-5"/></g></svg>';
 }
 
-var S={q:{amount:250,mode:"water",origin:"",roast:"light",taste:"balanced",pours:5,ratio:null,method:"auto",iced:false},origin:"",bag:null,iced:false,icePct:40,mode:"water",amount:250,ratio:16,roast:"light",method:"f46",taste:"bright",n:3,dial:"sour",sound:true};
+var S={over:null,tempC:null,q:{amount:250,mode:"water",origin:"",roast:"light",taste:"balanced",pours:5,ratio:null,method:"auto",iced:false},origin:"",bag:null,iced:false,icePct:40,mode:"water",amount:250,ratio:16,roast:"light",method:"f46",taste:"bright",n:3,dial:"sour",sound:true};
 try{var saved=JSON.parse(localStorage.getItem("v60lab")||"null");if(saved)for(var k in S)if(k in saved)S[k]=saved[k];}catch(e){}
 if(S.method==="iced"){S.method="f46";S.iced=true}
 var hot=window.claude&&window.claude.hot;
@@ -732,19 +763,41 @@ function showPage(){
     return '<li><button type="button" data-i="'+i+'"'+(i===page&&inPages?' aria-current="step"':'')+(i<page&&inPages?' class="past"':'')+'><span class="k">0'+(i+1)+'</span><span class="t">'+p.name+'</span></button></li>';
   }).join("");
   document.querySelector(".navbar").hidden=!(inPages||wiz);
-  $("btnPrev").hidden=!inPages||page===0;
+  $("btnPrev").hidden=!stack.length;
+  $("btnBack").hidden=!(view==="ready"&&stack.length);
   $("btnNext").textContent=wiz?"ابدأ التحضير بهذي الوصفة":(page<PAGES.length-1?"التالي: "+PAGES[page+1].name:"تحضيرة جديدة");
   $("summary").hidden=!inPages||page===0;
 }
-function setView(v,pg){
+/* Navigation: a real back stack, mirrored into the browser history so the phone's back gesture/button behaves the same as the Back button. */
+var stack=[],histOK=true;
+function snap(){return {stack:stack.slice(),v:view,p:page}}
+function pushHist(){try{history.pushState(snap(),"")}catch(e){histOK=false}}
+function toTop(){try{window.scrollTo(0,0)}catch(e){}}
+function navigate(v,pg){
+  stack.push({v:view,p:page});
   view=v;if(typeof pg==="number")page=pg;
-  showPage();render();
-  try{window.scrollTo(0,0)}catch(e){}
+  showPage();render();toTop();pushHist();
 }
+function toHome(){
+  stack=[];view="home";page=0;
+  showPage();render();toTop();pushHist();
+}
+function goBack(){
+  if(!stack.length)return false;
+  if(histOK){try{history.back();return true}catch(e){histOK=false}}
+  var s=stack.pop();view=s.v;page=s.p;
+  showPage();render();toTop();
+  return true;
+}
+function setView(v,pg){navigate(v,pg)}
+window.addEventListener("popstate",function(e){
+  var s=e.state;
+  if(s&&s.stack){stack=s.stack.slice();view=s.v;page=s.p}else{stack=[];view="home";page=0}
+  showPage();render();toTop();
+});
 function go(i){
   page=Math.max(0,Math.min(PAGES.length-1,i));
-  showPage();
-  try{window.scrollTo(0,0)}catch(e){}
+  showPage();toTop();
 }
 var plan=null;
 var T={running:false,base:0,start:0,timer:null,last:-2,tick:""};
@@ -752,11 +805,33 @@ var audio=null;
 
 function method(){return METHODS.filter(function(m){return m.id===S.method})[0]||METHODS[0]}
 
+/* Manual pour amounts: pours the user typed stay fixed, the remaining water is shared over the other pours in proportion to the automatic plan. */
+function applyOver(steps,hotW){
+  var n=steps.length,o=S.over;
+  if(!o||o.length!==n||!o.some(function(v){return v!=null})){S.over=null;steps.forEach(function(s){s.manual=false});return false}
+  var auto=[],prev=0,i;
+  steps.forEach(function(s,k){auto[k]=Math.max(0,s.cum-prev);prev=s.cum});
+  var locked=o.map(function(v){return v!=null});
+  if(locked.every(Boolean))locked[n-1]=false;
+  var sumL=0,wsum=0,unl=[];
+  for(i=0;i<n;i++){if(locked[i])sumL+=Number(o[i]);else{unl.push(i);wsum+=auto[i]}}
+  var warn=false,amt=[],rem=hotW-sumL;
+  if(rem<0){
+    warn=true;var f=sumL>0?hotW/sumL:0;
+    for(i=0;i<n;i++)amt[i]=locked[i]?Number(o[i])*f:0;
+  }else{
+    for(i=0;i<n;i++)amt[i]=locked[i]?Number(o[i]):(wsum>0?rem*auto[i]/wsum:rem/unl.length);
+  }
+  var cum=0;
+  steps.forEach(function(s,k){cum+=amt[k];s.cum=cum;s.manual=locked[k]});
+  return warn;
+}
 function compute(){
   var amt=Math.max(1,Number(S.amount)||0),D,W;
   if(S.mode==="water"){W=amt;D=W/S.ratio}else{D=amt;W=D*S.ratio}
   var iceW=S.iced?W*S.icePct/100:0,hotW=W-iceW;
   var m=method(),p=m.plan(D,hotW,{taste:S.taste,n:S.n,roast:S.roast,acid:(origin()||{p:[0]}).p[0]}),prev=0,last=p.steps.length-1;
+  var overWarn=applyOver(p.steps,hotW);
   p.steps.forEach(function(s,i){
     s.ex=expectStep(i,p.steps.length,m);
     if(S.iced){
@@ -767,7 +842,7 @@ function compute(){
     if(i===last)s.cum=Math.round(hotW);
     s.add=s.cum-prev;prev=s.cum;
   });
-  plan={D:D,W:W,m:m,steps:p.steps,end:p.end,ice:Math.round(iceW),hot:Math.round(hotW)};
+  plan={D:D,W:W,m:m,steps:p.steps,end:p.end,ice:Math.round(iceW),hot:Math.round(hotW),overWarn:overWarn};
 }
 
 function press(box,attr,val){
@@ -845,6 +920,7 @@ function render(){
   $("summary").innerHTML='<span><b class="num">'+r1(plan.D)+' g</b> قهوة</span><span><b class="num">'+Math.round(plan.W)+' g</b> ماء</span><span>ريشيو <b class="num">1:'+S.ratio+'</b></span><span>حرارة <b class="num">'+tempNow(m)+'</b></span>'+(page>1?'<span>'+m.name+'</span>':'')+(og?'<span>'+og.name+'</span>':'')+(S.iced?'<span>مثلّجة</span>':'');
   var d=DIAL.filter(function(x){return x.id===S.dial})[0]||DIAL[0];
   $("fix").innerHTML='<h3>'+d.name+'</h3><p>'+d.why+'</p><ol>'+d.fix.map(function(f){return '<li>'+f+'</li>'}).join("")+'</ol>';
+  $("prepTemp").innerHTML="سخّن الماء لـ <b class=\"num\">"+tempNow(m)+"</b>"+(S.tempC!=null?" (حرارة اخترتها أنت).":".");
   $("btnSound").setAttribute("aria-pressed",String(S.sound));
   $("btnSound").textContent=S.sound?"الصوت شغّال":"الصوت مطفي";
   if(wiz)renderBuild();
@@ -1147,6 +1223,8 @@ function buildApply(){
     why.push("الطعم: أول صبّتين ("+(q.taste==="sweet"?"الأولى أصغر فيميل الكوب للحلاوة":(q.taste==="bright"?"الأولى أكبر فتبرز الحموضة والنكهات":"متقاربتين فالكوب متوازن"))+")"+(og&&og.p[0]>=2?"، وبن "+og.name+" حموضته عالية فصغّرت الأولى شوي":(og&&og.p[0]<=-2?"، وبن "+og.name+" حموضته قليلة فكبّرت الأولى شوي":""))+".");
     why.push("القوة: "+q.pours+" صبّات. الصبّات الأكثر تزيد الاستخلاص والقوة، والأقل تعطي كوب أخف.");
   }
+  if(S.tempC!=null)why.push("حرارة الماء اخترتها أنت: "+S.tempC+"°. الحرارة الأعلى ترفع الاستخلاص والقوة، والأقل تعطي كوب أنعم وأقل مرارة.");
+  if(S.over&&S.over.some(function(v){return v!=null}))why.push("عدّلت كمية بعض الصبّات بيدك. الباقي توزع تلقائياً على الصبّات الثانية عشان يظل مجموع الماء ثابت.");
   S.origin=q.origin;S.roast=q.roast;S.method=mid;S.ratio=ratio;S.taste=q.taste;S.n=q.pours-2;
   S.mode=q.mode;S.amount=q.amount;S.iced=!!q.iced;
   bwhy=why;
@@ -1169,6 +1247,12 @@ function renderBuild(){
   $("bRatio").value=S.ratio;$("bRatioOut").textContent="1:"+S.ratio;
   $("bRatioNote").textContent=q.ratio==null?"الريشيو مقترح تلقائياً (1:"+bAuto+")":"المقترح 1:"+bAuto+" وأنت مغيّره";
   $("bRatioAuto").hidden=q.ratio==null;
+  var mt=tempMid(m);
+  $("bTemp").value=S.tempC!=null?S.tempC:mt;
+  $("bTempOut").textContent=tempNow(m);
+  $("bTempNote").textContent=S.tempC==null?"حرارة مقترحة تلقائياً ("+tempAuto(m)+")":"المقترح "+tempAuto(m)+" وأنت مغيّرها";
+  $("bTempAuto").hidden=S.tempC==null;
+  renderPours();
   $("bLive").innerHTML='<div class="bl-top"><span><b class="num">'+r1(plan.D)+' g</b> قهوة</span><span><b class="num">'+Math.round(plan.W)+' g</b> ماء</span><span>ريشيو <b class="num">1:'+S.ratio+'</b></span><span>'+m.name+' · <b class="num">'+plan.steps.length+'</b> صبّات</span></div>'+
     '<div class="bl-m">'+[["acid","حموضة"],["sweet","حلاوة"],["body","قوام"],["strength","قوة"]].map(function(x){var v=pf[x[0]];return '<div class="blm'+(v>=7?' hi':'')+'"><span>'+x[1]+' <b class="num">'+v+'</b></span><div class="track"><i style="width:'+v*10+'%"></i></div></div>'}).join("")+'</div>';
   $("bResult").innerHTML='<h3>النتيجة المتوقعة</h3><div class="meters">'+meterRows(pf)+'</div><p style="margin:0 0 12px">'+cupSentence(pf)+'</p><div class="tiles">'+
@@ -1182,14 +1266,47 @@ function renderBuild(){
     '<div class="tile"><span class="lbl">الوقت الكلي</span><div class="v num">'+fmt(plan.end)+'</div></div></div>'+
     '<div class="fix"><p>ليش هذي الوصفة:</p><ol>'+bwhy.map(function(w){return '<li>'+esc(w)+'</li>'}).join("")+'</ol></div>';
 }
+function renderPours(){
+  var st=plan.steps,list=$("bPourList"),n=st.length,sum=0;
+  var focus=document.activeElement&&list.contains(document.activeElement)?document.activeElement:null;
+  st.forEach(function(s){sum+=s.add});
+  var html=st.map(function(s,i){
+    return '<div class="prow'+(s.manual?' man':'')+'"><span class="pl">الصبّة '+(i+1)+'<small class="num">'+fmt(s.t)+'</small></span>'+
+      '<input type="number" class="pin" data-i="'+i+'" inputmode="decimal" min="0" step="1" value="'+s.add+'" aria-label="كمية الصبّة '+(i+1)+'">'+
+      (s.manual?'<button type="button" data-r="'+i+'">تلقائي</button>':'<span class="pm">تلقائي</span>')+'</div>';
+  }).join("");
+  if(!focus)list.innerHTML=html;
+  else{Array.prototype.forEach.call(list.querySelectorAll(".pin"),function(inp){if(inp!==focus)inp.value=st[Number(inp.getAttribute("data-i"))].add})}
+  var warn=plan.overWarn;
+  $("bPourNote").innerHTML='<span class="ptotal'+(warn?' warn':'')+'">المجموع <b class="num">'+Math.round(sum)+'</b> من <b class="num">'+plan.hot+'</b> غ'+(plan.ice?' (الماء الحار، والباقي ثلج)':'')+(warn?'. كميات اليدوي أكبر من الماء الكلي فصغّرتها.':'.')+'</span>';
+  $("bPourReset").hidden=!(S.over&&S.over.some(function(v){return v!=null}));
+}
+$("bPourList").addEventListener("change",function(ev){
+  var inp=ev.target.closest(".pin");if(!inp)return;
+  var i=Number(inp.getAttribute("data-i")),v=parseFloat(inp.value);
+  if(!(v>=0)){render();return}
+  buildSet(function(){
+    var n=plan.steps.length;
+    if(!S.over||S.over.length!==n){S.over=[];for(var k=0;k<n;k++)S.over.push(null)}
+    S.over[i]=Math.round(v*10)/10;
+  });
+});
+$("bPourList").addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-r]");if(!b)return;
+  var i=Number(b.getAttribute("data-r"));
+  buildSet(function(){if(S.over){S.over[i]=null;if(!S.over.some(function(v){return v!=null}))S.over=null}});
+});
+$("bPourReset").addEventListener("click",function(){buildSet(function(){S.over=null})});
+$("bTemp").addEventListener("input",function(){var v=Number(this.value);buildSet(function(){S.tempC=v})});
+$("bTempAuto").addEventListener("click",function(){buildSet(function(){S.tempC=null})});
 onSeg("bMode","data-v",function(v){buildSet(function(q){if(q.mode!==v){q.amount=v==="water"?plan.W:plan.D;q.mode=v}})});
 onSeg("bAmount","data-v",function(v){buildSet(function(q){q.amount=Number(v)})});
 $("bAmt").addEventListener("input",function(){var v=parseFloat(this.value);if(!(v>0))return;buildSet(function(q){q.amount=Math.min(v,1500)})});
 onSeg("bOrigin","data-v",function(v){buildSet(function(q){q.origin=v;q.ratio=null})});
 onSeg("bRoast","data-v",function(v){buildSet(function(q){q.roast=v})});
 onSeg("bTaste","data-v",function(v){buildSet(function(q){q.taste=v})});
-onSeg("bPours","data-v",function(v){buildSet(function(q){q.pours=Number(v)})});
-onSeg("bMethod","data-v",function(v){buildSet(function(q){q.method=v;q.ratio=null})});
+onSeg("bPours","data-v",function(v){buildSet(function(q){q.pours=Number(v);S.over=null})});
+onSeg("bMethod","data-v",function(v){buildSet(function(q){q.method=v;q.ratio=null;S.over=null})});
 onSeg("bIce","data-v",function(v){buildSet(function(q){q.iced=v==="1"})});
 $("bRatio").addEventListener("input",function(){var v=Number(this.value);buildSet(function(q){q.ratio=v})});
 $("bRatioAuto").addEventListener("click",function(){buildSet(function(q){q.ratio=null})});
@@ -1198,8 +1315,9 @@ function openBuilder(){buildApply();reset();save();setView("build")}
 $("openBuild").addEventListener("click",openBuilder);
 $("goBuild").addEventListener("click",openBuilder);
 $("goReady").addEventListener("click",function(){RSEL.o="";RSEL.m="";readyPaint();setView("ready")});
-$("btnHome").addEventListener("click",function(){reset();setView("home")});
-$("bBack").addEventListener("click",function(){setView("pages",0)});
+$("btnHome").addEventListener("click",function(){reset();toHome()});
+$("btnBack").addEventListener("click",function(){goBack()});
+$("bBack").addEventListener("click",function(){navigate("pages",0)});
 
 /* Ready recipes: starting points by origin or by method. Picking one applies it and lands on the Method page (options + expected cup). */
 $("readyOrigins").innerHTML=ORIGINS.map(function(o){
@@ -1230,6 +1348,7 @@ $("ready").addEventListener("click",function(ev){
 $("readyGo").addEventListener("click",function(){
   if(!RSEL.o&&!RSEL.m)return;
   change(function(){
+    S.over=null;S.tempC=null;
     if(RSEL.o){S.origin=RSEL.o;applyOrigin(origin())}else S.origin="";
     if(RSEL.m){S.method=RSEL.m;if(!RSEL.o)S.ratio=method().ratio}
   });
@@ -1237,17 +1356,20 @@ $("readyGo").addEventListener("click",function(){
 });
 
 $("pager").addEventListener("click",function(ev){
-  var b=ev.target.closest("button");if(b){view="pages";go(Number(b.getAttribute("data-i")));showPage();render()}
+  var b=ev.target.closest("button");if(!b)return;
+  var i=Number(b.getAttribute("data-i"));
+  if(view==="pages"&&i===page)return;
+  navigate("pages",i);
 });
-$("btnPrev").addEventListener("click",function(){go(page-1);render()});
+$("btnPrev").addEventListener("click",function(){if(!goBack())toHome()});
 $("btnNext").addEventListener("click",function(){
-  if(wiz){setView("pages",2);return}
-  if(page===PAGES.length-1){reset();setView("home");return}
-  go(page+1);
-  render();
+  if(wiz){navigate("pages",2);return}
+  if(page===PAGES.length-1){reset();toHome();return}
+  navigate("pages",page+1);
 });
 if(hot&&hot.data&&typeof hot.data.page==="number")page=hot.data.page;
 $("amount").value=S.amount;
+try{history.replaceState(snap(),"")}catch(e){histOK=false}
 showPage();
 render();
 })();
