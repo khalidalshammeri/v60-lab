@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1916">
+<meta name="theme-color" content="#0a1f16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -82,6 +82,12 @@ section[hidden]{display:none}
 .navbar button[hidden]{display:none}
 .navbar[hidden],.pager[hidden],.homebtn[hidden]{display:none}
 .hbtns{display:flex;gap:8px}
+.rc em.lvl{font-style:normal;font-size:11.5px;padding:0 7px;border-radius:999px;border:1px solid currentColor;margin-inline-start:4px;white-space:nowrap}
+.rc em.l1{color:var(--water)}
+.rc em.l2{color:var(--muted)}
+.rc em.l3{color:var(--accent)}
+.srcs{margin:8px 0 0;padding:0 18px 0 0;font-size:13.5px}
+.srcs a{color:var(--water)}
 .plist{display:grid;gap:6px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) 92px 62px;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .prow.man{border-color:var(--accent)}
@@ -315,6 +321,9 @@ li.done .shead .add,li.done .shead .cum .num{color:var(--muted)}
       <div class="rgrid" id="readyOrigins"></div>
       <h3 style="margin-top:18px">حسب الطريقة</h3>
       <div class="rgrid" id="readyMethods"></div>
+      <h3 style="margin-top:18px">أبطال العالم · بطولة Brewers Cup (2016 إلى 2026)</h3>
+      <p class="desc" style="margin:0 0 10px">الأرقام (الجرعة، الماء، الحرارة) من وصفات منشورة. المستوى على كل بطاقة: <b>مؤكدة</b> (جدول الصبّات لقيته بأكثر من مصدر)، <b>مصدر واحد</b>، أو <b>تقريب</b> (المجموع منشور وتقسيم الصبّات مني). الأرقام من مصادر ثانوية مو من الجهة المنظمة. ما لقيت بطل لسنة 2020.</p>
+      <div class="rgrid" id="readyChamps"></div>
       <div class="rbar"><span id="readySel" aria-live="polite"></span><button type="button" id="readyGo" disabled>أكمل</button></div>
     </section>
 
@@ -594,6 +603,48 @@ var METHODS=[
      {t:130,cum:W,note:"شيل الدريبر أول ما يوصل الوزن",fx:"تكمل الكوب. شيل الدريبر بدري يمنع آخر القطرات المرّة."}]};
   }}
 ];
+
+/* World Brewers Cup champions (2016-2026). Numbers come from published write-ups (see the sources list on the Ready Recipes page).
+   lvl: "مؤكدة" = pour schedule found in 2+ sources, "مصدر واحد" = one source, "تقريب" = totals are published but the pour split is my approximation. */
+var CHAMPS=[
+ {id:"wbc2016",year:2016,name:"تيتسو كاسويا",country:"اليابان",coffee:"قيشا Ninety Plus (بنما)",dripper:"Hario V60 سيراميك",D:20,W:300,temp:"92°",grind:"وسط مايل للخشن",lvl:"مؤكدة",end:210,
+  note:"طريقة 4:6 الشهيرة: أول 40% من الماء تحدد الحلاوة والحموضة، وآخر 60% تحدد القوة. النزع النهائي عند 3:30.",
+  steps:[[0,60,"بلّل القهوة بـ60 غ","أول صبّتين (40% من الماء) تتحكم بالحلاوة والحموضة."],[45,120,"صبّة ثانية 60 غ","تكمل الـ40% الأولى."],[90,180,"صبّة ثالثة 60 غ","من هنا الـ60% اللي تحدد القوة."],[130,240,"صبّة رابعة 60 غ عند 2:10","تزيد الاستخلاص والقوام."],[160,300,"آخر صبّة 60 غ عند 2:40، شيل الدريبر عند 3:30","تكمل القوة وتعطي الكوب ثقله."]]},
+ {id:"wbc2017",year:2017,name:"تشاد وانغ",country:"تايوان",coffee:"قيشا Ninety Plus (بنما)",dripper:"Hario V60 سيراميك",D:15,W:250,temp:"92°",grind:"وسط (غير منشور بالأرقام)",lvl:"مؤكدة",end:120,
+  note:"وصفة بسيطة: تبليل لولبي 30 غ ثم صب مستمر بالوسط لين يخلص الماء، والنزول ينتهي قرب الدقيقتين. مصدر واحد ذكر 94° بدل 92°.",
+  steps:[[0,30,"تبليل لولبي 30 غ لمدة 30 ثانية","يطلّع الغازات ويبلل كل القهوة."],[30,250,"صب باقي الماء (220 غ) بشكل مستمر بالوسط خلال حوالي 45 ثانية","صب مستمر وسريع يعطي استخلاص نظيف وكوب خفيف."]]},
+ {id:"wbc2018",year:2018,name:"إيمي فوكاهوري",country:"سويسرا",coffee:"لاورينا Daterra (البرازيل)",dripper:"GINA (Goat Story)",D:17,W:220,temp:"80° للأولى و95° للباقي",grind:"وسط (غير منشور بالأرقام)",lvl:"تقريب",end:175,
+  note:"طريقة هجينة بين النقع والصب. المنشور: 17 غ و220 غ، أول 50 غ نقع بـ80° لمدة 45 ثانية، والباقي بحرارة أعلى. توزيع باقي الصبّات تقريبي مني.",
+  steps:[[0,50,"نقع 50 غ بماء 80° لمدة 45 ثانية","النقع بماء أبرد يسحب الحلاوة والفاكهة بهدوء."],[45,220,"باقي الماء (170 غ) بماء حار 95° (توزيع تقريبي)","يكمل الاستخلاص والقوة."]]},
+ {id:"wbc2019",year:2019,name:"دو جيانينغ",country:"الصين",coffee:"قيشا Ninety Plus (بنما)",dripper:"Origami",D:16,W:240,temp:"94°",grind:"وسط (غير منشور بالأرقام)",lvl:"تقريب",end:100,
+  note:"المنشور: 16 غ و240 غ بحرارة 94° ونزول بدقيقة و40 ثانية. تقسيم الصبّات تقريبي مني.",
+  steps:[[0,32,"تبليل 32 غ (تقريبي)","يطلّع الغازات ويبلل القهوة."],[30,240,"باقي الماء (تقريبي)، النزول ينتهي عند 1:40","يكمل الاستخلاص بسرعة بدريبر سريع."]]},
+ {id:"wbc2021",year:2021,name:"مات وينتون",country:"سويسرا",coffee:"مزيج: Eugenioides طبيعي (كولومبيا) + Catucai مغسول (الإكوادور)",dripper:"Hario V60 معدن",D:20,W:300,temp:"93° و88°",grind:"Kinu M47 (الإعداد غير منشور)",lvl:"تقريب",end:160,
+  note:"المنشور: 20 غ و300 غ بخمس صبّات وماء 93° و88° ونزول بدقيقتين و40 ثانية. كميات الصبّات والحرارة لكل صبّة مو منشورة، فقسمتها بالتساوي (تقريب).",
+  steps:[[0,60,"صبّة 1: 60 غ (تقريبي)","تبليل."],[30,120,"صبّة 2: 60 غ (تقريبي)","تسحب الحموضة والحلاوة."],[60,180,"صبّة 3: 60 غ (تقريبي)","تبني القوام."],[90,240,"صبّة 4: 60 غ (تقريبي)","تزيد القوة."],[120,300,"صبّة 5: 60 غ (تقريبي)","تكمل الكوب."]]},
+ {id:"wbc2022",year:2022,name:"شيه يوان هسو (شيري)",country:"تايوان",coffee:"قيشا Finca Micava، تخمير كربوني طبيعي",dripper:"Orea V3 + Kalita 185",D:14,W:200,temp:"70° للأولى و95° للباقي",grind:"75% عند 1000 مايكرون و25% عند 800",lvl:"مصدر واحد",end:150,
+  note:"أربع صبّات 50 غ كل 30 ثانية: الأولى بماء 70° والباقي 95°. الطحن مزدوج (75% و25%). الوقت الكلي غير منشور، فقدّرته. مصدر واحد (ويكيبيديا).",
+  steps:[[0,50,"صبّة 1: 50 غ بماء 70°","ماء أبرد بالبداية يحافظ على الروائح ويخفف المرارة."],[30,100,"صبّة 2: 50 غ بماء 95°","يرفع الاستخلاص."],[60,150,"صبّة 3: 50 غ بماء 95°","يبني القوام."],[90,200,"صبّة 4: 50 غ بماء 95°","يكمل القوة."]]},
+ {id:"wbc2023",year:2023,name:"كارلوس مدينا",country:"تشيلي",coffee:"سيدرا طبيعي، Granja La Esperanza (كولومبيا)",dripper:"Origami Air S",D:15.5,W:250,temp:"91°",grind:"1Zpresso ZP6 Special (الإعداد 5.2)",lvl:"مؤكدة",end:160,
+  note:"خمس صبّات متساوية 50 غ، بينها 30 ثانية، بحركة دائرية. الماء 65 ppm، والوقت الكلي 2:40.",
+  steps:[[0,50,"صبّة 1: 50 غ دائرية","تبليل."],[30,100,"صبّة 2: 50 غ","استخلاص الحموضة والحلاوة."],[60,150,"صبّة 3: 50 غ","يبني القوام."],[90,200,"صبّة 4: 50 غ","يزيد القوة."],[120,250,"صبّة 5: 50 غ","تكمل الكوب، النزول ينتهي عند 2:40."]]},
+ {id:"wbc2024",year:2024,name:"مارتن وولفل",country:"النمسا",coffee:"قيشا Finca Maya، طبيعي لاهوائي (بنما)",dripper:"Orea V4 مع فلتر Sibarist و WDT و Melodrip",D:17,W:270,temp:"93°",grind:"630 مايكرون",lvl:"مصدر واحد",end:200,
+  note:"أربع صبّات: 60 غ تبليل، 60 غ عند 0:40، 50 غ عند 1:20، و100 غ عند 2:00. الوقت الكلي غير منشور، فقدّرته. مصدر واحد (ويكيبيديا).",
+  steps:[[0,60,"تبليل 60 غ","يطلّع الغازات."],[40,120,"60 غ عند 0:40","استخلاص الحموضة والحلاوة."],[80,170,"50 غ عند 1:20","يبني القوام."],[120,270,"100 غ عند 2:00","صبّة كبيرة أخيرة تكمل القوة."]]},
+ {id:"wbc2025",year:2025,name:"بنغ جينيانغ (جورج)",country:"الصين",coffee:"قيشا Mount Totumas، لوت Amaru طبيعي (بنما)",dripper:"Solo Dripper مع Melodrip",D:15,W:210,temp:"96° ثم 80° للأخيرة",grind:"FM Grinder (11 نقرة)",lvl:"مؤكدة",end:105,
+  note:"تقنية 30-90-90: 30 غ بـ96°، ثم 90 غ بـ96° عند 0:30، ثم 90 غ بـ80° عند 1:10 مع Melodrip. النزول حوالي 1:45. مصدر ثانوي واحد اختلف بتحويل الحرارة بالفهرنهايت.",
+  steps:[[0,30,"تبليل 30 غ بماء 96°","يطلّع الغازات بحرارة عالية."],[30,120,"90 غ بماء 96° عند 0:30","استخلاص قوي للحموضة والحلاوة."],[70,210,"90 غ بماء 80° عند 1:10 مع Melodrip","ماء أبرد بالنهاية يخفف المرارة ويحافظ على النعومة."]]},
+ {id:"wbc2026",year:2026,name:"ناس جعفر",country:"ماليزيا",coffee:"قيشا Finca Nuguo، طبيعي لاهوائي (بنما)",dripper:"UFO V3 على Hario Switch",D:15,W:200,temp:"92°",grind:"حوالي 700 مايكرون",lvl:"مؤكدة",end:130,
+  note:"مرحلتين: 100 غ صب دائري والسويتش مفتوح، تسكّر السويتش عند 0:58 وتصب 100 غ نقع عند 1:00، وتفتح السويتش عند 2:00 وينتهي عند 2:10. تحتاج Hario Switch أو دريبر مثله.",
+  steps:[[0,100,"صب دائري 100 غ والسويتش مفتوح","مرحلة الاستخلاص بالتصفية."],[60,200,"سكّر السويتش عند 0:58 وصب 100 غ (نقع)، وافتحه عند 2:00","مرحلة النقع تزيد الحلاوة والقوام."]]}
+];
+CHAMPS.forEach(function(c){
+  var tot=c.steps[c.steps.length-1][1];
+  METHODS.push({id:c.id,name:c.year+" · "+c.name,champ:c,ratio:Math.round(c.W/c.D*100)/100,grind:c.grind,temp:c.temp,
+    desc:"وصفة بطل العالم "+c.year+": "+c.name+" ("+c.country+"). "+c.coffee+"، "+c.dripper+". "+c.D+" غ قهوة و"+c.W+" غ ماء. "+c.note+(/V60/.test(c.dripper)?"":" ملاحظة: البطل استخدم "+c.dripper+"، فالطحن على V60 يحتاج تجربة وتعديل."),
+    plan:function(D,W){return {end:c.end,steps:c.steps.map(function(x){return {t:x[0],cum:W*x[1]/tot,note:x[2],fx:x[3]}})}}});
+});
+function isChamp(id){return /^wbc\d{4}$/.test(id)}
 
 var DIAL=[
  {id:"sour",name:"حامضة حادّة",why:"الاستخلاص ناقص، الماء ما أخذ كفايته من القهوة.",
@@ -1077,7 +1128,7 @@ $("btnSound").addEventListener("click",function(){S.sound=!S.sound;save();render
 
 function change(fn){fn();reset();save();render()}
 
-$("methodChips").innerHTML=METHODS.map(function(m){return '<button type="button" data-id="'+m.id+'">'+m.name+'</button>'}).join("");
+$("methodChips").innerHTML=METHODS.filter(function(m){return !m.champ}).map(function(m){return '<button type="button" data-id="'+m.id+'">'+m.name+'</button>'}).join("");
 $("originChips").innerHTML='<button type="button" data-id="">بدون</button>'+ORIGINS.map(function(o){return '<button type="button" data-id="'+o.id+'">'+o.name+'</button>'}).join("");
 $("dialChips").innerHTML=DIAL.map(function(d){return '<button type="button" data-id="'+d.id+'">'+d.name+'</button>'}).join("");
 
@@ -1231,7 +1282,7 @@ function buildApply(){
 }
 function buildSet(fn){fn(qnorm(S.q));buildApply();reset();save();render()}
 $("bOrigin").innerHTML='<button type="button" data-v="">ما أدري</button>'+ORIGINS.map(function(o){return '<button type="button" data-v="'+o.id+'">'+o.name+'</button>'}).join("");
-$("bMethod").innerHTML='<button type="button" data-v="auto">اقترح لي</button>'+METHODS.map(function(m){return '<button type="button" data-v="'+m.id+'">'+m.name+'</button>'}).join("");
+$("bMethod").innerHTML='<button type="button" data-v="auto">اقترح لي</button>'+METHODS.filter(function(m){return !m.champ}).map(function(m){return '<button type="button" data-v="'+m.id+'">'+m.name+'</button>'}).join("");
 function meterRows(pf){
   var names=[["acid","الحموضة"],["sweet","الحلاوة"],["body","القوام"],["strength","القوة"]];
   return names.map(function(x){var v=pf[x[0]];return '<div class="meter'+(v>=7?' hi':'')+'"><span>'+x[1]+'</span><div class="track"><i style="width:'+v*10+'%"></i></div><span class="num">'+v+'/10</span></div>'}).join("");
@@ -1324,8 +1375,12 @@ $("readyOrigins").innerHTML=ORIGINS.map(function(o){
   var mn=METHODS.filter(function(m){return m.id===o.method})[0].name;
   return '<button type="button" class="rc" data-o="'+o.id+'"><b>'+o.name+'</b><span>'+o.notes+'</span><i>1:'+o.ratio+' · '+ROAST_NAME[o.roast]+' · '+mn+'</i></button>';
 }).join("");
-$("readyMethods").innerHTML=METHODS.map(function(m){
+$("readyMethods").innerHTML=METHODS.filter(function(m){return !m.champ}).map(function(m){
   return '<button type="button" class="rc" data-m="'+m.id+'"><b>'+m.name+'</b><span>'+m.desc.split(/[.،]/)[0]+'.</span><i>1:'+m.ratio+' · '+m.grind+'</i></button>';
+}).join("");
+$("readyChamps").innerHTML=CHAMPS.slice().reverse().map(function(c){
+  var m=METHODS.filter(function(x){return x.id===c.id})[0];
+  return '<button type="button" class="rc" data-m="'+c.id+'"><b>'+c.year+' · '+c.name+'</b><span>'+c.country+' · '+c.dripper+'</span><i>'+c.D+' غ · '+c.W+' غ · 1:'+m.ratio+' · '+c.temp+' <em class="lvl l'+(c.lvl==="مؤكدة"?'1':(c.lvl==="تقريب"?'3':'2'))+'">'+c.lvl+'</em></i></button>';
 }).join("");
 /* Pick a bean AND/OR a method, then continue. With both, the bean sets ratio/roast and the chosen method overrides the bean's usual one. */
 var RSEL={o:"",m:""};
@@ -1350,7 +1405,7 @@ $("readyGo").addEventListener("click",function(){
   change(function(){
     S.over=null;S.tempC=null;
     if(RSEL.o){S.origin=RSEL.o;applyOrigin(origin())}else S.origin="";
-    if(RSEL.m){S.method=RSEL.m;if(!RSEL.o)S.ratio=method().ratio}
+    if(RSEL.m){S.method=RSEL.m;if(!RSEL.o||isChamp(RSEL.m))S.ratio=method().ratio}
   });
   setView("pages",1);
 });
